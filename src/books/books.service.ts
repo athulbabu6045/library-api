@@ -28,9 +28,7 @@ export class BooksService {
       throw error;
     }
   }
-
-  // The methods below are the generated placeholders.
-  // We'll replace them one by one in the next tasks.
+  
   findAll() {
   return this.booksRepo.find();
 }

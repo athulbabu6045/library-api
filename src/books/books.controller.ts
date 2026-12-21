@@ -48,25 +48,25 @@ export class BooksController {
     return this.booksService.update(id, updateBookDto);
   }
   @Delete(':id')
-@Roles(Role.LIBRARIAN)
-remove(@Param('id', ParseUUIDPipe) id: string) {
-  return this.booksService.remove(id);
-}
+  @Roles(Role.LIBRARIAN)
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.booksService.remove(id);
+  }
 
-@Patch(':id/borrow')
-@Roles(Role.MEMBER)
-borrow(
-  @Param('id', ParseUUIDPipe) id: string,
-  @Req() req: { user: { sub: string } },
-) {
-  return this.booksService.borrow(id, req.user.sub);
-}
-@Patch(':id/return')
-@Roles(Role.LIBRARIAN, Role.MEMBER)
-returnBook(
-  @Param('id', ParseUUIDPipe) id: string,
-  @Req() req: { user: { sub: string; role: Role } },
-) {
-  return this.booksService.returnBook(id, req.user);
-}
+  @Patch(':id/borrow')
+  @Roles(Role.MEMBER)
+  borrow(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: { user: { sub: string } },
+  ) {
+    return this.booksService.borrow(id, req.user.sub);
+  }
+  @Patch(':id/return')
+  @Roles(Role.LIBRARIAN, Role.MEMBER)
+  returnBook(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: { user: { sub: string; role: Role } },
+  ) {
+    return this.booksService.returnBook(id, req.user);
+  }
 }
