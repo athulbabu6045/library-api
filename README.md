@@ -5,7 +5,168 @@
 [circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
 [circleci-url]: https://circleci.com/gh/nestjs/nest
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
+  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building effic# Library Book Management API
+
+A backend REST API for a small library, built with **NestJS**, **TypeORM** and **Supabase (PostgreSQL)**. It has two types of users, librarians and members, with JWT authentication and role-based access control.
+
+## Tech stack
+
+- [NestJS](https://nestjs.com/) (TypeScript)
+- [TypeORM](https://typeorm.io/) with PostgreSQL
+- [Supabase](https://supabase.com/) as the hosted Postgres database
+- JWT authentication (`@nestjs/jwt`)
+- Password hashing with `bcryptjs`
+- Request validation with `class-validator` and `class-transformer`
+
+## Features and status
+
+| Feature | Status |
+|---|---|
+| Register and log in | Implemented |
+| JWT authentication and role guards | Implemented |
+| Add, list, view, update and delete books | Implemented |
+| Reject duplicate ISBN | Implemented |
+| Input validation (unknown fields rejected) | Implemented |
+| Borrow and return a book | Not built yet |
+| CORS for the frontend origin | Not built yet |
+
+## Roles and permissions
+
+| Action | Librarian | Member |
+|---|---|---|
+| Add, update and delete books | Yes | No |
+| List books and view one book | Yes | Yes |
+| Borrow a book | No | Yes |
+| Return a book | Yes | Only one they borrowed |
+
+Registration always creates a **member**. Librarian accounts are created directly in the database (see below).
+
+## API endpoints
+
+| Method | Endpoint | Who can use it | Status |
+|---|---|---|---|
+| POST | `/auth/register` | Anyone | Implemented |
+| POST | `/auth/login` | Anyone | Implemented |
+| POST | `/books` | Librarian | Implemented |
+| GET | `/books` | Logged-in users | Implemented |
+| GET | `/books/:id` | Logged-in users | Implemented |
+| PATCH | `/books/:id` | Librarian | Implemented |
+| DELETE | `/books/:id` | Librarian | Implemented |
+| PATCH | `/books/:id/borrow` | Member | Not built yet |
+| PATCH | `/books/:id/return` | Librarian, or the member who borrowed it | Not built yet |
+
+Send the token from login on protected routes:
+
+```
+Authorization: Bearer <token>
+```
+
+## Data model
+
+**User:** `id` (UUID), `name`, `email` (unique), `password` (hashed), `role` (`librarian` or `member`)
+
+**Book:** `id` (UUID), `title`, `author`, `isbn` (unique), `price`, `available` (default `true`), `borrowedBy` (empty until borrowed)
+
+## Validation rules
+
+- Name, title, author and ISBN cannot be empty
+- Email must be a valid format
+- Password must be at least 8 characters
+- Price must be a number, 0 or more
+- Unknown fields are rejected
+- Book IDs must be valid UUIDs
+- `available` and `borrowedBy` cannot be set by clients. They change only through borrow and return.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18 or later
+- A Supabase project (free tier is fine)
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```
+DATABASE_URL=your-supabase-session-pooler-connection-string
+JWT_SECRET=a-long-random-string
+```
+
+- **`DATABASE_URL`:** in the Supabase dashboard, click **Connect**, open the **Direct** tab and copy the **Session pooler** connection string. Replace the password placeholder with your database password. URL-encode special characters in the password (for example `@` becomes `%40`).
+- **`JWT_SECRET`:** generate one with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Never commit `.env`. Make sure it is listed in `.gitignore`.
+
+### 3. Run the app
+
+```bash
+npm run start:dev
+```
+
+The API runs at `http://localhost:3000`. The tables (`users` and `books`) are created automatically on first start.
+
+> `synchronize: true` is enabled in the TypeORM config for development convenience. Turn it off and use migrations for production.
+
+### 4. Secure the tables
+
+Supabase can expose tables in the `public` schema through its own API, so enable row level security on each table. Run this once in the Supabase **SQL Editor**:
+
+```sql
+alter table public.users enable row level security;
+alter table public.books enable row level security;
+```
+
+The NestJS app is not affected, because it connects directly to the database.
+
+### 5. Create a librarian account
+
+Register a normal account through `POST /auth/register`, then promote it in the Supabase **SQL Editor**:
+
+```sql
+update public.users
+set role = 'librarian'
+where email = 'librarian@example.com';
+```
+
+Log in again after promoting, because the role is stored inside the token.
+
+## Testing with Postman
+
+Import `Library-API-Complete.postman_collection.json`, then:
+
+1. Open the collection's **Variables** tab and set the member and librarian emails and passwords.
+2. Run **Login (member)** and **Login (librarian)** first. They save the tokens automatically.
+3. Run the **Books** folder from top to bottom.
+
+## Project structure
+
+```
+src/
+├── auth/          register, login, JWT guard, roles guard
+├── users/         user entity and service
+├── books/         book entity, DTOs, controller, service
+├── app.module.ts
+└── main.ts        global validation pipe
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run start:dev` | Run with auto-reload (development) |
+| `npm run build` | Compile the project |
+| `npm run start:prod` | Run the compiled build |ient and scalable server-side applications.</p>
     <p align="center">
 <a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
 <a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
