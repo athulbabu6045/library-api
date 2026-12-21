@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -50,5 +51,22 @@ export class BooksController {
 @Roles(Role.LIBRARIAN)
 remove(@Param('id', ParseUUIDPipe) id: string) {
   return this.booksService.remove(id);
+}
+
+@Patch(':id/borrow')
+@Roles(Role.MEMBER)
+borrow(
+  @Param('id', ParseUUIDPipe) id: string,
+  @Req() req: { user: { sub: string } },
+) {
+  return this.booksService.borrow(id, req.user.sub);
+}
+@Patch(':id/return')
+@Roles(Role.LIBRARIAN, Role.MEMBER)
+returnBook(
+  @Param('id', ParseUUIDPipe) id: string,
+  @Req() req: { user: { sub: string; role: Role } },
+) {
+  return this.booksService.returnBook(id, req.user);
 }
 }
